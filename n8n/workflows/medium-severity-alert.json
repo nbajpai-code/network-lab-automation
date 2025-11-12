@@ -1,0 +1,114 @@
+{
+  "name": "Medium Severity Network Alert",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "medium-severity-alert",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "webhook-medium-severity",
+      "name": "Webhook - Medium Severity",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 300],
+      "webhookId": "medium-severity-alert"
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "alert_summary",
+              "value": "=⚠️ MEDIUM: {{$json[\"body\"][\"message_id\"]}} on {{$json[\"body\"][\"hostname\"]}}"
+            },
+            {
+              "name": "hostname",
+              "value": "={{$json[\"body\"][\"hostname\"]}}"
+            },
+            {
+              "name": "message",
+              "value": "={{$json[\"body\"][\"message\"]}}"
+            }
+          ]
+        }
+      },
+      "id": "format-medium-alert",
+      "name": "Format Medium Alert",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combinationMode": "multiplex",
+        "options": {
+          "wait": 60000
+        }
+      },
+      "id": "aggregate-alerts",
+      "name": "Aggregate Alerts",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [650, 300],
+      "notes": "Collect medium alerts for 1 minute before processing"
+    },
+    {
+      "parameters": {
+        "text": "={{$json[\"alert_summary\"]}}",
+        "additionalFields": {}
+      },
+      "id": "log-aggregated",
+      "name": "Log Aggregated Alerts",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [850, 300],
+      "notes": "Replace with notification node"
+    }
+  ],
+  "connections": {
+    "Webhook - Medium Severity": {
+      "main": [
+        [
+          {
+            "node": "Format Medium Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Medium Alert": {
+      "main": [
+        [
+          {
+            "node": "Aggregate Alerts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate Alerts": {
+      "main": [
+        [
+          {
+            "node": "Log Aggregated Alerts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {},
+  "versionId": "1",
+  "id": "medium-severity-network-alert",
+  "meta": {
+    "instanceId": "network-lab"
+  },
+  "tags": []
+}

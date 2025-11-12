@@ -1,0 +1,31 @@
+# Cisco IOS Syslog Patterns
+CISCO_FACILITY %{WORD:facility}
+CISCO_SEVERITY %{NUMBER:severity_level}
+CISCO_MNEMONIC %{WORD:mnemonic}
+CISCO_MESSAGE_ID %{CISCO_FACILITY}-%{CISCO_SEVERITY}-%{CISCO_MNEMONIC}
+
+# Cisco Interface patterns
+CISCO_INTERFACE (?:(?:[A-Z][a-z]+)?[Ee]thernet|[Gg]igabit[Ee]thernet|[Tt]en[Gg]igabit[Ee]thernet|[Ff]ast[Ee]thernet|[Ss]erial|[Pp]ort-[Cc]hannel|[Vv]lan|[Ll]oopback|[Tt]unnel)(?:\d+(?:[./]\d+){0,2})?
+
+# Cisco protocols
+CISCO_PROTOCOL (?:EIGRP|OSPF|BGP|ISIS|RIP|IGRP|CDP|LLDP|STP|RSTP|MSTP|VRRP|HSRP|GLBP)
+
+# Cisco ACL patterns
+CISCO_ACL_ACTION (?:permit|deny|denied)
+
+# Cisco MAC Address
+CISCOMAC (?:[A-Fa-f0-9]{4}\.){2}[A-Fa-f0-9]{4}
+
+# Link status patterns
+CISCO_LINK_STATUS (?:up|down|changed state to up|changed state to down|administratively down)
+
+# Login patterns
+CISCO_LOGIN_STATUS (?:Login Success|Login Failed|Logout)
+
+# Common Cisco error reasons
+CISCO_REASON %{GREEDYDATA:error_reason}
+
+# Full Cisco syslog pattern
+CISCOTIMESTAMP %{MONTH} +%{MONTHDAY}(?: %{YEAR})? %{TIME}
+CISCO_SYSLOG_HEADER %{CISCOTIMESTAMP:cisco_timestamp}:?
+CISCO_SYSLOG %{CISCO_SYSLOG_HEADER}? ?%{SYSLOGHOST:hostname}? ?%%{CISCO_MESSAGE_ID:message_id}: %{GREEDYDATA:cisco_message}

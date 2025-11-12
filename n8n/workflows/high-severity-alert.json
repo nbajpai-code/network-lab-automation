@@ -1,0 +1,194 @@
+{
+  "name": "High Severity Network Alert",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "high-severity-alert",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "webhook-high-severity",
+      "name": "Webhook - High Severity",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 300],
+      "webhookId": "high-severity-alert"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$json[\"body\"][\"severity\"]}}",
+              "operation": "equals",
+              "value2": "HIGH"
+            }
+          ]
+        }
+      },
+      "id": "filter-critical",
+      "name": "Filter Critical",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "alert_title",
+              "value": "=🚨 HIGH SEVERITY: {{$json[\"body\"][\"message_id\"]}} on {{$json[\"body\"][\"hostname\"]}}"
+            },
+            {
+              "name": "alert_message",
+              "value": "=Device: {{$json[\"body\"][\"hostname\"]}}\nSeverity: {{$json[\"body\"][\"severity\"]}}\nLevel: {{$json[\"body\"][\"severity_level\"]}}\nMessage ID: {{$json[\"body\"][\"message_id\"]}}\nFacility: {{$json[\"body\"][\"facility\"]}}\nMnemonic: {{$json[\"body\"][\"mnemonic\"]}}\nEvent Type: {{$json[\"body\"][\"event_type\"]}}\n\nMessage:\n{{$json[\"body\"][\"message\"]}}\n\nTimestamp: {{$json[\"body\"][\"timestamp\"]}}"
+            },
+            {
+              "name": "hostname",
+              "value": "={{$json[\"body\"][\"hostname\"]}}"
+            },
+            {
+              "name": "severity",
+              "value": "={{$json[\"body\"][\"severity\"]}}"
+            },
+            {
+              "name": "message_id",
+              "value": "={{$json[\"body\"][\"message_id\"]}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "format-alert",
+      "name": "Format Alert",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [650, 200]
+    },
+    {
+      "parameters": {
+        "text": "={{$json[\"alert_message\"]}}",
+        "additionalFields": {}
+      },
+      "id": "log-to-console",
+      "name": "Log to Console",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [850, 200],
+      "notes": "Replace with Slack/Teams/Email node"
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "action",
+              "value": "create_ticket"
+            },
+            {
+              "name": "ticket_title",
+              "value": "={{$json[\"alert_title\"]}}"
+            },
+            {
+              "name": "ticket_description",
+              "value": "={{$json[\"alert_message\"]}}"
+            },
+            {
+              "name": "priority",
+              "value": "high"
+            }
+          ]
+        }
+      },
+      "id": "create-ticket",
+      "name": "Create Ticket Payload",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [850, 350],
+      "notes": "Prepare data for ticketing system"
+    },
+    {
+      "parameters": {
+        "dataPropertyName": "alert_data"
+      },
+      "id": "store-alert",
+      "name": "Store Alert Data",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [1050, 300],
+      "notes": "Store in database or send to monitoring system"
+    }
+  ],
+  "connections": {
+    "Webhook - High Severity": {
+      "main": [
+        [
+          {
+            "node": "Filter Critical",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Critical": {
+      "main": [
+        [
+          {
+            "node": "Format Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Alert": {
+      "main": [
+        [
+          {
+            "node": "Log to Console",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Create Ticket Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log to Console": {
+      "main": [
+        [
+          {
+            "node": "Store Alert Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Ticket Payload": {
+      "main": [
+        [
+          {
+            "node": "Store Alert Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {},
+  "versionId": "1",
+  "id": "high-severity-network-alert",
+  "meta": {
+    "instanceId": "network-lab"
+  },
+  "tags": []
+}
