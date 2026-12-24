@@ -1,5 +1,6 @@
 # Network Lab Automation System
 
+[![CI](https://github.com/nbajpai-code/network-lab-automation/actions/workflows/ci.yml/badge.svg)](https://github.com/nbajpai-code/network-lab-automation/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Docker](https://img.shields.io/badge/docker-ready-blue.svg)](https://www.docker.com/)
 [![n8n](https://img.shields.io/badge/n8n-workflow-orange.svg)](https://n8n.io/)

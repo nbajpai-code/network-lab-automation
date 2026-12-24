@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate docker-compose.yml
+        run: docker compose -f docker-compose.yml config --quiet
+
+      - name: Validate JSON dashboards & n8n workflows
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, sys
+          errors = []
+          for p in sorted(pathlib.Path(".").rglob("*.json")):
+              if ".git" in p.parts:
+                  continue
+              try:
+                  json.loads(p.read_text(encoding="utf-8"))
+                  print(f"OK JSON: {p}")
+              except Exception as exc:
+                  errors.append(f"{p}: {exc}")
+          for p in sorted(pathlib.Path(".").rglob("*.ndjson")):
+              if ".git" in p.parts:
+                  continue
+              for idx, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
+                  if line.strip():
+                      try:
+                          json.loads(line)
+                      except Exception as exc:
+                          errors.append(f"{p}:{idx}: {exc}")
+              print(f"OK NDJSON: {p}")
+          if errors:
+              print("\n".join(errors), file=sys.stderr)
+              sys.exit(1)
+          PY
+
+      - name: Validate shell script syntax
+        run: |
+          set -e
+          for script in $(find . -name "*.sh" -not -path "./.git*"); do
+            bash -n "$script"
+            echo "OK SH: $script"
+          done
