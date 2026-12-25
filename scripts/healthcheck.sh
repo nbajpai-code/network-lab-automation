@@ -19,4 +19,10 @@ for path in sorted(glob.glob("**/*.ndjson", recursive=True)):
 print("All JSON/NDJSON dashboards valid.")
 PY
 
+echo "[healthcheck] Running Cisco syslog & Grok pattern validator..."
+python3 scripts/syslog_validator.py >/dev/null
+
+echo "[healthcheck] Running Grafana/Kibana/n8n observability schema auditor..."
+python3 scripts/dashboard_audit.py >/dev/null
+
 echo "[healthcheck] Static validation passed."
