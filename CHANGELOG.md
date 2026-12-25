@@ -3,6 +3,12 @@
 All notable changes to **network-lab-automation** are documented in this file.
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-25
+
+### Added
+- **Syslog Storm Root-Cause Correlator & Flap-Dampening Engine (`scripts/storm_correlator.py`, #10):** Groups bursty per-device syslog events into sliding-window incidents, resolves root cause by priority (`POWER_FAIL > LINK_DOWN > BGP/OSPF`), flags flapping interfaces, and computes storm suppression ratios.
+- **Multi-Window Network SLO Burn-Rate Alerting Engine (`scripts/slo_burnrate.py`, #11):** Evaluates Google SRE fast/slow burn windows (`PAGE_CRITICAL`, `PAGE_HIGH`, `TICKET_WARN`), calculates error-budget exhaustion forecasts, and emits a SHA-256 report digest.
+
 ## [1.1.0] - 2026-12-25
 
 ### Added
