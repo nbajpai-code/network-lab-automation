@@ -51,3 +51,11 @@ jobs:
             bash -n "$script"
             echo "OK SH: $script"
           done
+
+      - name: Run syslog validator, observability schema auditor, SAST & pytest
+        run: |
+          python3 -m pip install -q pytest ruff bandit
+          ruff check scripts tests --select E9,F63,F7,F82
+          bandit -r scripts -ll -q
+          PYTHONPATH=. pytest -v
+          bash scripts/healthcheck.sh
